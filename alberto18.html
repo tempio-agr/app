@@ -81,9 +81,9 @@ const TAB={ // tavoli numerati da sinistra verso destra guardando il palco
   4:{yc:8.53, d0:15.42,d1:20.42, c:'#f1ead9', onore:true},
   5:{yc:12.045,d0:9.20,d1:24.20, c:'#d3906c'},
   6:{yc:14.96,d0:9.20, d1:24.20, c:'#8fb0c4'}};
-const CAP0={1:13,2:28,3:42,4:14,5:43,6:42};
-// tavolo 1: 13 posti, manca la sedia più vicina al palco sul lato sinistro; sinistra 1-6, destra 7-13
-const LAY={1:{n:7,L:6,off:1}};
+const CAP0={1:14,2:28,3:42,4:14,5:43,6:42};
+// 28/11: numerazione nuova su tutti i tavoli: lato sinistro (parete mobile) dall'ingresso verso il palco, poi lato destro (finestre) dal palco verso l'ingresso
+const LAY={};
 const GEO=t=>LAY[t]?LAY[t].n*2:CAP[t];
 const DOORS=[[1.46,3.26],[6.25,8.05],[11.05,12.85],[14.75,16.55]], OPEN=[1,2];   // aperte solo le due porte centrali
 let CAP=CAP0, G=[];
@@ -108,13 +108,10 @@ const NS=['http:','','www.w3.org','2000','svg'].join('/');
 const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;};
 // posizione della seduta: lato sinistro 1..n dal palco verso l'ingresso, lato destro n+1..2n anch'esso dal palco
 // (n+1 di fronte all'1). Se i posti sono dispari, l'ultimo è il capotavola, in fondo al tavolo dal lato dell'ingresso.
-function seat(t,s){const T=TAB[t];
-  if(LAY[t]){const Y=LAY[t],pitch=(T.d1-T.d0)/Y.n,left=s<=Y.L,i=left?s-1+Y.off:s-Y.L-1;
-    return {left,nth:left?s:i+1,x:T.yc+(left?-0.65:0.65),y:T.d0+pitch*(i+.5),n:Y.n};}
-  const C=GEO(t), n=Math.floor(C/2), pitch=(T.d1-T.d0)/n;
-  if(C%2===1 && s===C) return {head:true, left:false, nth:0, x:T.yc, y:T.d1+.42, n};
-  const left=s<=n, i=left?s-1:s-n-1;              // i = 0 per il posto più vicino al palco
-  return {left, nth:i+1, x:T.yc+(left?-0.65:0.65), y:T.d0+pitch*(i+.5), n};}
+function seat(t,s){const T=TAB[t],C=CAP[t],n=Math.floor(C/2),pitch=(T.d1-T.d0)/n;
+  if(C%2===1 && s===C) return {head:true,left:false,nth:0,x:T.yc,y:T.d1+.42,n};
+  const left=s<=n, i=left?n-s:s-n-1;               // i = 0 per il posto più vicino al palco
+  return {left,nth:i+1,x:T.yc+(left?-0.65:0.65),y:T.d0+pitch*(i+.5),n};}
 function show(g){
   const svg=document.getElementById('map');svg.innerHTML='';
   const R=(x,y,w,h,a)=>el('rect',Object.assign({x,y,width:w,height:h},a),svg);
