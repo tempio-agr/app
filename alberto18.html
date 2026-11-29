@@ -101,7 +101,7 @@ function search(){const v=norm(q.value);list.innerHTML='';
   if(!m.length){hint.textContent='Nessun nome trovato. Prova con il cognome, oppure chiedi alla hostess.';return;}
   if(m.length>8){hint.textContent='Troppi nomi: aggiungi qualche lettera o il cognome.';return;}
   hint.textContent='Tocca il tuo nome.';
-  m.forEach(g=>{const b=document.createElement('button');b.type='button';b.innerHTML=`${esc(g.n)}<span>Tavolo ${g.t}</span>`;b.onclick=()=>show(g);list.appendChild(b);});}
+  m.forEach(g=>{const b=document.createElement('button');b.type='button';b.innerHTML=`${esc(g.n)}<span>Tavolo ${g.t} · posto ${g.s}</span>`;b.onclick=()=>show(g);list.appendChild(b);});}
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 q.addEventListener('input',search);
 const NS=['http:','','www.w3.org','2000','svg'].join('/');
@@ -139,7 +139,7 @@ function show(g){
   tx(W/2,D+1.9,'INGRESSO DALLE PORTE CENTRALI',{'font-size':.6,'letter-spacing':'.05'});
   const T=TAB[g.t], sp=seat(g.t,g.s), over=g.s>CAP[g.t];
   document.getElementById('rn').textContent=g.n;
-  const rt=document.getElementById('rt'); rt.textContent='Tavolo '+g.t+(T.onore?' · tavolo d’onore':''); rt.style.color=T.c;
+  const rt=document.getElementById('rt'); rt.textContent='Tavolo '+g.t+' · Posto '+g.s+(T.onore?' · tavolo d’onore':''); rt.style.color=T.c;
   const rp=document.getElementById('rp'), how=document.getElementById('how');
   if(over){rp.textContent='posto da confermare';
     how.innerHTML=`Il tuo posto al <b>Tavolo ${g.t}</b> è in via di definizione: <b>chiedi alla hostess</b> all’ingresso, ti accompagnerà lei.`;
@@ -154,7 +154,7 @@ function show(g){
     else{const door=pick(lane); pts=[[door,D],[door,yb],[lane,yb],[lane,sp.y],[sp.x,sp.y]];}
     el('polyline',{points:pts.map(p=>p.map(v=>v.toFixed(2)).join(',')).join(' '),fill:'none',stroke:'#d6b46e','stroke-width':.18,'stroke-linecap':'round','stroke-linejoin':'round',class:'path'},svg);
     el('circle',{cx:sp.x,cy:sp.y,r:.42,fill:'#f2d48a',class:'me'},svg);
-    how.innerHTML=`Entra da una delle due porte centrali e raggiungi il <b>Tavolo ${g.t}</b>${T.onore?', il tavolo d’onore davanti alla passerella: passa accanto al bar':''}. ${sp.head?'Il tuo posto è a <b>capotavola</b>, in fondo al tavolo dal lato dell’ingresso':`Guardando il palco, il tuo posto è sul <b>${lato}</b> del tavolo, il <b>${sp.nth}° partendo dal palco</b>`}: troverai il segnaposto con il tuo nome.`;}
+    how.innerHTML=`Entra da una delle due porte centrali e raggiungi il <b>Tavolo ${g.t}</b>, <b>posto ${g.s}</b>${T.onore?', il tavolo d’onore davanti alla passerella: passa accanto al bar':''}. ${sp.head?'Il tuo posto è a <b>capotavola</b>, in fondo al tavolo dal lato dell’ingresso':`Guardando il palco, il tuo posto è sul <b>${lato}</b> del tavolo, il <b>${sp.nth}° partendo dal palco</b>`}: troverai il segnaposto con il tuo nome.`;}
   document.getElementById('mapbox').hidden=over;
   document.getElementById('search').hidden=true;document.getElementById('result').hidden=false;window.scrollTo(0,0);}
 function pick(y){const c=OPEN.map(i=>(DOORS[i][0]+DOORS[i][1])/2);return c.reduce((a,b)=>Math.abs(b-y)<Math.abs(a-y)?b:a);}
